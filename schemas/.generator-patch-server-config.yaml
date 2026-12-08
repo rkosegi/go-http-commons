@@ -28,3 +28,5 @@ components:
           x-go-type: time.Duration
         write_timeout:
           x-go-type: time.Duration
+        shutdown_timeout:
+          x-go-type: time.Duration

@@ -17,6 +17,7 @@ limitations under the License.
 package config
 
 import (
+	"context"
 	"errors"
 	"net"
 	"net/http"
@@ -88,6 +89,7 @@ func (s *ServerConfig) RunUntil(srv *http.Server, stopCh <-chan struct{}) error 
 		err error
 		l   net.Listener
 	)
+	shTimeout := time.Second * 10
 	if s.ReadHeaderTimeout != nil {
 		srv.ReadHeaderTimeout = *s.ReadHeaderTimeout
 	}
@@ -100,19 +102,40 @@ func (s *ServerConfig) RunUntil(srv *http.Server, stopCh <-chan struct{}) error 
 	if s.WriteTimeout != nil {
 		srv.WriteTimeout = *s.WriteTimeout
 	}
+	if s.ShutdownTimeout != nil {
+		shTimeout = *s.ShutdownTimeout
+	}
 	if l, err = net.Listen("tcp", s.ListenAddress); err != nil {
 		return err
 	}
+
+	errCh := make(chan error, 1)
 	go func() {
-		if !s.isTls() {
-			err = http.Serve(l, srv.Handler)
+		if s.isTls() {
+			errCh <- srv.ServeTLS(l, s.TLS.CertFile, s.TLS.KeyFile)
 		} else {
-			err = http.ServeTLS(l, srv.Handler, s.TLS.CertFile, s.TLS.KeyFile)
+			errCh <- srv.Serve(l)
 		}
 	}()
-	<-stopCh
-	_ = l.Close()
-	return err
+
+	select {
+	case err = <-errCh:
+		return err
+	case <-stopCh:
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), shTimeout)
+	defer cancel()
+
+	if err = srv.Shutdown(ctx); err != nil {
+		_ = srv.Close()
+		return err
+	}
+
+	if err = <-errCh; !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
 
 func (s *ServerConfig) RunForever(srv *http.Server) error {

@@ -54,6 +54,9 @@ type ServerConfig struct {
 	// ReadTimeout HTTP read timeout
 	ReadTimeout *time.Duration `json:"read_timeout,omitempty" yaml:"read_timeout,omitempty"`
 
+	// ShutdownTimeout Maximum amount of time to wait for in-flight request to complete
+	ShutdownTimeout *time.Duration `json:"shutdown_timeout,omitempty" yaml:"shutdown_timeout,omitempty"`
+
 	// Telemetry Telemetry configuration
 	Telemetry *TelemetryConfig `json:"telemetry,omitempty" yaml:"telemetry,omitempty"`
 
@@ -78,17 +81,18 @@ type TelemetryConfig struct {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"nFXBbtswDP0VgdvRSQNsp9yK7rACLRqsAXYYhkCxaZurLHkUnTgo8u+DbKdO42TecrPFx0fykZReIXZF",
-	"6Sxa8TB/BR/nWOjmc/nwfOdsSln40UlCQs5qs2BXIguhh3mqjccIEvQxUxnsMA9+Km4cK9bNWQTlkdMr",
-	"xMiySslg+HnvvNCSK3EqWNWWJFcBTCnFWlCtK5sYhAhkVyLMwQuTzWAfwQvu/pmxZNoEthfcDan2ETD+",
-	"rogxgfmPo1SPYvx883LrXxhLSCB27K+S6+7p25he2hi3xWTlmDKyfljjbQt4au2BTdgZrzbaVKhcqm7j",
-	"GL2f3LWGSYOftHCVo06QpxABCRYN+0De7kAz6134L3S90tkZtR91fZvheAaPup4EYB+8C0FWMEMeNOJU",
-	"gz6Hc93wyBvkvh/vk3xurGOil7QqGVOqz+i9uFed7XSAIqgnmZtYXWALXLS4bkQC10fGFObw4aZfvZtu",
-	"726OxmgfASUGV0IFukqGWdwnBtXBeiGP7jCgpl8Ope4jMOQF7UonCaM/N1GtISxOC1WNRIPBYNTJqm3i",
-	"5US/LpeLrtNeMcZIm6sTbwL+PVKAXEsvaLBA4d1Yo96AfbfEjLa3v1Pfz8ny4TkwbJkER6prMNeVd7pS",
-	"/YQPBuLcUp2W/J/PwsF7ZO/Q6rUJCZ5W/z1HyZGV5KgCEcVekfXCVYFWGjLlc1eZRK1RHWje6lg7Z1A3",
-	"TS615BfUDRcX1qK2OXIf5oi2Lp0/pr3wbvThm2BDOYMD2dQ11y1JeLnO3kuqHR2IYIPs20xn09n0cyjE",
-	"lWh1STCHT9PZdNZFCzLu938CAAD//w==",
+	"nFXRbuo4EP0Vy7uPgSLtPvFWdR+2UquiLdI+rFbIxCfJ3Dp2rj2BoIp/v3ISGkrgcssb8Zw5Mz5zxrzL",
+	"1JWVs7Ac5PxdhrRAqdqfy6fXB2czyuOH0pqYnFVm4V0Fz4Qg55kyAYnUCKmnKsblPOaJtE2svWrPElkd",
+	"Jb3LFJ5XGRnEj8/JC8WFYCdiVGyJCxHBlFGqGGJdW20gE8m7CnIuA3uyudwn8g27X2asPG0i2xt2Y6p9",
+	"Ij2+1+Sh5fy/o1aPavz/keXW35BybCB1Ptwk18PLP9f0Usa4LfTKecrJhvEd7zvASxePbOydCWKjTA3h",
+	"MnGfpghh8tAFJi1+0sFFAaXhpzKRxChb9pG8/YHyXu3id6malcrPqP2smvsc1zt4Vs0kAofifQmyjBx+",
+	"NIhTDYYezk0jwG/gh3l8bvK1jV4TvaJV5ZFRc0bvxaPoY6cGSmQzyd3EqhIdcNHheotErt89MjmXv90N",
+	"q3fX793dkY32iSRtsGIq4Woed/GoDcQheqGP/jCipn8drrpPpKHAsCultUc456guEBeng4pWopExPJRe",
+	"dUO83Ojfy+Win3QQHiloc3PjbcGfV4qQW+lDUbN2W3u5xLNqqKxLoUpXW47WjtAo1FYRi8x5QXaSGcoL",
+	"FtHBCByjcdgGjK92xDAowX53zTofwME/bK4abnjlPzt3+fQaGbaeGFf0bjG3CX665MPOjSx6bs1Pr/zF",
+	"P6pD9pWXAFatDfT49v8W4AJecAERiSgNgmxgX5ew3JKJULjaaLGGONB83GPtnIFqh1wpLi6oG59SNCy2",
+	"BfxQ5oi2qVyAHul+qu1Qvi02ljMmkM1c+wdAbHDhpRSddWQiN/Ch63Q2nU3/jBdxFayqSM7lH9PZdNZX",
+	"izLu9z8GAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

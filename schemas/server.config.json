@@ -57,6 +57,10 @@
         "idle_timeout": {
           "description": "Idle timeout",
           "type": "string"
+        },
+        "shutdown_timeout": {
+          "description": "Maximum amount of time to wait for in-flight request to complete",
+          "type": "string"
         }
       },
       "required": [
