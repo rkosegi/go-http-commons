@@ -20,7 +20,7 @@ tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 
 require (
 	github.com/avast/retry-go/v4 v4.7.0
-	github.com/getkin/kin-openapi v0.153.0
+	github.com/getkin/kin-openapi v0.154.0
 	github.com/spf13/pflag v1.1.0
 	github.com/stretchr/testify v1.12.1
 )
